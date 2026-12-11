@@ -17,6 +17,8 @@ message CreatePipelineRequest {
   string pipeline_id = 1;
   // Required: Initial customer-managed specification.
   temporal.api.cruisecontrol.pipeline.v1.PipelineSpec spec = 2;
+  // Required: Opaque, non-empty Project ID; immutable after creation. Empty values are invalid.
+  string project_id = 3;
 }
 
 message CreatePipelineAsyncResponse {
@@ -30,6 +32,7 @@ message CreatePipelineResponse {
 
 message UpdatePipelineRequest {
   // Required: Pipeline identity and desired customer-managed spec; IDs are immutable.
+  // An omitted (empty) or unchanged project_id preserves the stored value; a different non-empty value is invalid.
   temporal.api.cruisecontrol.pipeline.v1.Pipeline pipeline = 1;
   // Required: Current Pipeline etag; non-empty.
   string prior_etag = 2;
@@ -72,6 +75,8 @@ message ListPipelinesRequest {
   int32 page_size = 1;
   // Optional: Opaque continuation token; must come from this operation with identical filters.
   string page_token = 2;
+  // Optional: Limits results to this exact Project ID; empty does not filter.
+  string project_id = 3;
 }
 
 message ListPipelinesResponse {

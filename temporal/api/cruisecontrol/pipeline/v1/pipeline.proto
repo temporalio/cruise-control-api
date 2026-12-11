@@ -36,6 +36,8 @@ message Pipeline {
   google.protobuf.Timestamp updated_at = 4;
   // Required: Opaque etag used for write preconditions; non-empty.
   string etag = 5;
+  // Required: Opaque, non-empty Project ID; set on creation and immutable thereafter.
+  string project_id = 6;
 }
 
 enum NextGroupSignalPolicy {

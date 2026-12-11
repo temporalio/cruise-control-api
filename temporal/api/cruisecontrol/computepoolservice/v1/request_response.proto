@@ -12,6 +12,8 @@ message CreateComputePoolRequest {
   string compute_pool_id = 1;
   // Required: Initial customer-managed specification; provider configuration is validated before persistence.
   temporal.api.cruisecontrol.computepool.v1.ComputePoolSpec spec = 2;
+  // Required: Opaque, non-empty Project ID; immutable after creation. Empty values are invalid.
+  string project_id = 3;
 }
 
 // CreateComputePoolResponse is the terminal result of a successful create operation.
@@ -113,6 +115,8 @@ message ListComputePoolsRequest {
   int32 page_size = 2;
   // Optional: Opaque continuation token; must come from this operation with identical filters.
   string page_token = 3;
+  // Optional: Limits results to this exact Project ID; empty does not filter.
+  string project_id = 4;
 }
 
 // ListComputePoolsResponse contains one page of account-scoped pools.

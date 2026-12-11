@@ -85,6 +85,8 @@ message ComputePool {
   google.protobuf.Timestamp created_at = 5;
   // Required: Time of the latest accepted configuration or archive-state change.
   google.protobuf.Timestamp updated_at = 6;
+  // Required: Opaque, non-empty Project ID; set on creation and immutable across configuration updates, archive, and restore.
+  string project_id = 7;
 }
 
 // ComputePoolRevisionReference identifies the immutable pool revision pinned by a Deployment Run or Deployed Version.
