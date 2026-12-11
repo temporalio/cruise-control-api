@@ -1,0 +1,146 @@
+syntax = "proto3";
+package temporal.api.cruisecontrol.computetemplateservice.v1;
+
+import "temporal/api/cruisecontrol/asyncoperationservice/v1/async_operation.proto";
+import "temporal/api/cruisecontrol/computetemplate/v1/compute_template.proto";
+
+option go_package = "go.temporal.io/api/cruise-control/computetemplateservice/v1;computetemplateservicev1";
+
+// CreateComputeTemplateRequest creates an account-scoped template and publishes revision 1.
+message CreateComputeTemplateRequest {
+  // Required: Compute Template full stable ID; a direct child of the caller account with a ctmplt. segment. Example: `acct.acme:ctmplt.production`.
+  string compute_template_id = 1;
+  // Required: Initial customer-managed specification; provider configuration is validated before persistence.
+  temporal.api.cruisecontrol.computetemplate.v1.ComputeTemplateSpec spec = 2;
+  // Required: Opaque, non-empty Project ID; immutable after creation. Empty values are invalid.
+  string project_id = 3;
+}
+
+// CreateComputeTemplateResponse is the terminal result of a successful create operation.
+message CreateComputeTemplateResponse {
+  // Required: Created template with its initial revision and etag, or an existing template with a matching specification.
+  temporal.api.cruisecontrol.computetemplate.v1.ComputeTemplate compute_template = 1;
+}
+
+// CreateComputeTemplateAsyncResponse contains the operation handle for an asynchronous create.
+message CreateComputeTemplateAsyncResponse {
+  // Required: Asynchronous operation handle; poll AsyncOperationService.GetAsyncOperation for completion. A successful terminal response contains CreateComputeTemplateResponse.
+  temporal.api.cruisecontrol.asyncoperationservice.v1.AsyncOperation async_operation = 1;
+}
+
+// UpdateComputeTemplateRequest publishes the next revision on top of the current active template head.
+// An unchanged specification with a matching prior_etag does not create a revision.
+message UpdateComputeTemplateRequest {
+  // Required: Compute Template full stable ID; a direct child of the caller account with a ctmplt. segment. Example: `acct.acme:ctmplt.production`.
+  string compute_template_id = 1;
+  // Required: Complete desired customer-managed specification; the existing revisions remain immutable.
+  temporal.api.cruisecontrol.computetemplate.v1.ComputeTemplateSpec spec = 2;
+  // Required: Current Compute Template head etag; non-empty. Stale values conflict even when the requested state matches.
+  string prior_etag = 3;
+}
+
+// UpdateComputeTemplateResponse is the terminal result of a successful update operation.
+message UpdateComputeTemplateResponse {
+  // Required: Template with its latest revision and resulting etag; unchanged content retains the current revision.
+  temporal.api.cruisecontrol.computetemplate.v1.ComputeTemplate compute_template = 1;
+}
+
+// UpdateComputeTemplateAsyncResponse contains the operation handle for an asynchronous update.
+message UpdateComputeTemplateAsyncResponse {
+  // Required: Asynchronous operation handle; poll AsyncOperationService.GetAsyncOperation for completion. A successful terminal response contains UpdateComputeTemplateResponse.
+  temporal.api.cruisecontrol.asyncoperationservice.v1.AsyncOperation async_operation = 1;
+}
+
+// ArchiveComputeTemplateRequest archives a template while retaining its revisions and existing target references.
+message ArchiveComputeTemplateRequest {
+  // Required: Compute Template full stable ID; a direct child of the caller account with a ctmplt. segment. Example: `acct.acme:ctmplt.production`.
+  string compute_template_id = 1;
+  // Required: Current Compute Template head etag; non-empty. Stale values conflict even when the requested state matches.
+  string prior_etag = 2;
+}
+
+// ArchiveComputeTemplateResponse is the terminal result of a successful archive operation.
+message ArchiveComputeTemplateResponse {
+  // Required: Archived template with its resulting head etag; configuration revisions are retained.
+  temporal.api.cruisecontrol.computetemplate.v1.ComputeTemplate compute_template = 1;
+}
+
+// ArchiveComputeTemplateAsyncResponse contains the operation handle for an asynchronous archive.
+message ArchiveComputeTemplateAsyncResponse {
+  // Required: Asynchronous operation handle; poll AsyncOperationService.GetAsyncOperation for completion. A successful terminal response contains ArchiveComputeTemplateResponse.
+  temporal.api.cruisecontrol.asyncoperationservice.v1.AsyncOperation async_operation = 1;
+}
+
+// RestoreComputeTemplateRequest reactivates an archived template without publishing a configuration revision.
+message RestoreComputeTemplateRequest {
+  // Required: Compute Template full stable ID; a direct child of the caller account with a ctmplt. segment. Example: `acct.acme:ctmplt.production`.
+  string compute_template_id = 1;
+  // Required: Current Compute Template head etag; non-empty. Stale values conflict even when the requested state matches.
+  string prior_etag = 2;
+}
+
+// RestoreComputeTemplateResponse is the terminal result of a successful restore operation.
+message RestoreComputeTemplateResponse {
+  // Required: Active template with its resulting head etag; the latest configuration revision is unchanged.
+  temporal.api.cruisecontrol.computetemplate.v1.ComputeTemplate compute_template = 1;
+}
+
+// RestoreComputeTemplateAsyncResponse contains the operation handle for an asynchronous restore.
+message RestoreComputeTemplateAsyncResponse {
+  // Required: Asynchronous operation handle; poll AsyncOperationService.GetAsyncOperation for completion. A successful terminal response contains RestoreComputeTemplateResponse.
+  temporal.api.cruisecontrol.asyncoperationservice.v1.AsyncOperation async_operation = 1;
+}
+
+// GetComputeTemplateRequest reads the current template head and a selected immutable revision, including for archived templates.
+message GetComputeTemplateRequest {
+  // Required: Compute Template full stable ID; a direct child of the caller account with a ctmplt. segment. Example: `acct.acme:ctmplt.production`.
+  string compute_template_id = 1;
+  // Optional: Positive revision number; omission selects the latest revision. Zero and out-of-range values are invalid.
+  optional uint64 revision = 2;
+}
+
+// GetComputeTemplateResponse includes the current template head and the requested revision, which may be historical.
+message GetComputeTemplateResponse {
+  // Required: Current template head and lifecycle state, even when a historical revision was requested.
+  temporal.api.cruisecontrol.computetemplate.v1.ComputeTemplate compute_template = 1;
+  // Required: Requested immutable revision, or the latest revision when revision was omitted.
+  temporal.api.cruisecontrol.computetemplate.v1.ComputeTemplateRevision compute_template_revision = 2;
+}
+
+// ListComputeTemplatesRequest lists templates in the caller account, excluding archived templates by default.
+message ListComputeTemplatesRequest {
+  // Optional: Include archived templates; defaults to false.
+  bool include_archived = 1;
+  // Optional: Page size; 0 uses the server default, negative values are invalid, and positive values may be capped.
+  int32 page_size = 2;
+  // Optional: Opaque continuation token; must come from this operation with identical filters.
+  string page_token = 3;
+  // Optional: Limits results to this exact Project ID; empty does not filter.
+  string project_id = 4;
+}
+
+// ListComputeTemplatesResponse contains one page of account-scoped templates.
+message ListComputeTemplatesResponse {
+  // Required: Compute Templates in stable creation order; may be empty.
+  repeated temporal.api.cruisecontrol.computetemplate.v1.ComputeTemplate compute_templates = 1;
+  // Optional: Continuation token; omitted when no further page exists.
+  string next_page_token = 2;
+}
+
+// ListComputeTemplateRevisionsRequest lists immutable revisions of a template, including an archived template.
+message ListComputeTemplateRevisionsRequest {
+  // Required: Compute Template full stable ID; a direct child of the caller account with a ctmplt. segment. Example: `acct.acme:ctmplt.production`.
+  string compute_template_id = 1;
+  // Optional: Page size; 0 uses the server default, negative values are invalid, and positive values may be capped.
+  int32 page_size = 2;
+  // Optional: Opaque continuation token; must come from this operation with identical filters.
+  string page_token = 3;
+}
+
+// ListComputeTemplateRevisionsResponse contains one page of revision history, newest first.
+message ListComputeTemplateRevisionsResponse {
+  // Required: Immutable revisions ordered by descending revision number; may be empty.
+  repeated temporal.api.cruisecontrol.computetemplate.v1.ComputeTemplateRevision compute_template_revisions = 1;
+  // Optional: Continuation token; omitted when no further page exists.
+  string next_page_token = 2;
+}

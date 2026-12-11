@@ -3,7 +3,7 @@ package temporal.api.cruisecontrol.pipeline.v1;
 
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
-import "temporal/api/cruisecontrol/computepool/v1/compute_pool.proto";
+import "temporal/api/cruisecontrol/computetemplate/v1/compute_template.proto";
 
 option go_package = "go.temporal.io/api/cruise-control/pipeline/v1;pipelinev1";
 
@@ -64,8 +64,8 @@ message DeployedVersion {
   google.protobuf.Timestamp last_provider_checked_at = 16;
   // Required: Opaque etag used for write preconditions; non-empty.
   string etag = 17;
-  // Pool revision pinned when the deployment was accepted.
-  temporal.api.cruisecontrol.computepool.v1.ComputePoolRevisionReference compute_pool_revision = 18;
+  // Template revision pinned when the deployment was accepted.
+  temporal.api.cruisecontrol.computetemplate.v1.ComputeTemplateRevisionReference compute_template_revision = 18;
 }
 
 // DeployedVersionState identifies the lifecycle state of a deployed worker
