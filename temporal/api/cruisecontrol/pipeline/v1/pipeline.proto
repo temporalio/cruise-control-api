@@ -36,6 +36,8 @@ message Pipeline {
   google.protobuf.Timestamp updated_at = 4;
   // Required: Opaque etag used for write preconditions; non-empty.
   string etag = 5;
+  // Required: Opaque, non-empty Project ID; set on creation and immutable thereafter.
+  string project_id = 6;
 }
 
 enum NextGroupSignalPolicy {
@@ -92,8 +94,8 @@ message DeploymentTargetSpec {
   // Optional: Enables Temporal worker versioning management when present.
   // Both namespace and worker_deployment_name are required when provided.
   TemporalConfiguration temporal_configuration = 3;
-  // Required: Account-scoped Compute Pool ID. Example: `acct.acme:cpool.production`.
-  string compute_pool_id = 4;
+  // Required: Account-scoped Compute Template ID. Example: `acct.acme:ctmplt.production`.
+  string compute_template_id = 4;
   // Optional: Target environment keyed by variable name; keys are 1-128 characters matching [A-Za-z_][A-Za-z0-9_]* and each value has exactly one source.
   map<string, temporal.api.cruisecontrol.workflow.v1.EnvironmentVariable> environment_variables = 6;
   // Required: Deployment workflow definition.

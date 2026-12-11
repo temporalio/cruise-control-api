@@ -1,0 +1,64 @@
+syntax = "proto3";
+package temporal.api.cruisecontrol.computetemplateservice.v1;
+
+import "google/api/annotations.proto";
+import "temporal/api/cruisecontrol/computetemplateservice/v1/request_response.proto";
+
+option go_package = "go.temporal.io/api/cruise-control/computetemplateservice/v1;computetemplateservicev1";
+
+// ComputeTemplateService manages account-scoped Compute Templates and their immutable revisions.
+// Mutations return asynchronous operation handles; reads are synchronous.
+service ComputeTemplateService {
+  // CreateComputeTemplate creates a template and publishes revision 1; no Account etag is required.
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  rpc CreateComputeTemplate(CreateComputeTemplateRequest) returns (CreateComputeTemplateAsyncResponse) {
+    option (google.api.http) = {
+      post: "/v1/compute-templates"
+      body: "*"
+    };
+  }
+
+  // UpdateComputeTemplate publishes a new revision from the latest active template head using prior_etag.
+  // Matching unchanged content creates no revision; stale etags conflict.
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  rpc UpdateComputeTemplate(UpdateComputeTemplateRequest) returns (UpdateComputeTemplateAsyncResponse) {
+    option (google.api.http) = {
+      patch: "/v1/compute-templates/{compute_template_id}"
+      body: "*"
+    };
+  }
+
+  // GetComputeTemplate returns the current head and the requested revision, defaulting to latest.
+  rpc GetComputeTemplate(GetComputeTemplateRequest) returns (GetComputeTemplateResponse) {
+    option (google.api.http) = {get: "/v1/compute-templates/{compute_template_id}"};
+  }
+
+  // ListComputeTemplates lists templates in the caller account; archived templates are excluded by default.
+  rpc ListComputeTemplates(ListComputeTemplatesRequest) returns (ListComputeTemplatesResponse) {
+    option (google.api.http) = {get: "/v1/compute-templates"};
+  }
+
+  // ListComputeTemplateRevisions lists retained revisions newest first, including for archived templates.
+  rpc ListComputeTemplateRevisions(ListComputeTemplateRevisionsRequest) returns (ListComputeTemplateRevisionsResponse) {
+    option (google.api.http) = {get: "/v1/compute-templates/{compute_template_id}/revisions"};
+  }
+
+  // ArchiveComputeTemplate blocks new target references, deployments, and configuration updates.
+  // Existing pinned runs and deployed-version cleanup continue using their selected revisions.
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  rpc ArchiveComputeTemplate(ArchiveComputeTemplateRequest) returns (ArchiveComputeTemplateAsyncResponse) {
+    option (google.api.http) = {
+      post: "/v1/compute-templates/{compute_template_id}:archive"
+      body: "*"
+    };
+  }
+
+  // RestoreComputeTemplate re-enables updates and deployments using the latest configuration revision.
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  rpc RestoreComputeTemplate(RestoreComputeTemplateRequest) returns (RestoreComputeTemplateAsyncResponse) {
+    option (google.api.http) = {
+      post: "/v1/compute-templates/{compute_template_id}:restore"
+      body: "*"
+    };
+  }
+}
