@@ -24,7 +24,7 @@ service PipelineService {
   // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
   rpc UpdatePipeline(UpdatePipelineRequest) returns (UpdatePipelineAsyncResponse) {
     option (google.api.http) = {
-      patch: "/v1/pipelines/{pipeline.pipeline_id}"
+      patch: "/v1/pipelines/{pipeline_id}"
       body: "*"
     };
     option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {

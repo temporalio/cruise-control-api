@@ -31,11 +31,12 @@ message CreatePipelineResponse {
 }
 
 message UpdatePipelineRequest {
-  // Required: Pipeline identity and desired customer-managed spec; IDs are immutable.
-  // An omitted (empty) or unchanged project_id preserves the stored value; a different non-empty value is invalid.
-  temporal.api.cruisecontrol.pipeline.v1.Pipeline pipeline = 1;
+  // Required: Pipeline full stable ID; a direct child of the caller account with a pipeline. segment. Example: `acct.acme:pipeline.checkout`.
+  string pipeline_id = 1;
+  // Required: Complete desired customer-managed specification.
+  temporal.api.cruisecontrol.pipeline.v1.PipelineSpec spec = 2;
   // Required: Current Pipeline etag; non-empty.
-  string prior_etag = 2;
+  string prior_etag = 3;
 }
 
 message UpdatePipelineAsyncResponse {
